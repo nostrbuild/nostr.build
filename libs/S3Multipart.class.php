@@ -6,6 +6,7 @@ require_once $_SERVER['DOCUMENT_ROOT'] . '/libs/db/UsersImages.class.php';
 require_once $_SERVER['DOCUMENT_ROOT'] . '/libs/db/UsersImagesFolders.class.php';
 require_once $_SERVER['DOCUMENT_ROOT'] . "/libs/CloudflareUploadWebhook.class.php";
 require_once $_SERVER['DOCUMENT_ROOT'] . '/libs/S3Service.class.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/libs/Upload/MediaUrlGenerator.php';
 require_once $_SERVER['DOCUMENT_ROOT'] . '/libs/LegacyBlacklist.class.php';
 require $_SERVER['DOCUMENT_ROOT'] . '/vendor/autoload.php';
 
@@ -1091,8 +1092,10 @@ class S3Multipart
     switch ($mediaType) {
       case 'video':
         return "https://v.nostr.build/{$filename}";
-      case 'image':
       case 'audio':
+        // Served from the audio host: the data host has no audio (a 404).
+        return (new MediaUrlGenerator(true))->mediaURL($filename, 'audio');
+      case 'image':
       default:
         return "https://d.nostr.build/{$filename}";
     }
